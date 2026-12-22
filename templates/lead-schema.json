@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/trademaster7777/smb-ai-receptionist-kit/templates/lead-schema.json",
+  "title": "SMB AI Receptionist Lead Record",
+  "description": "One structured record per inbound call, produced at the end of the call. Use null for anything the caller did not provide.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "call_id",
+    "received_at",
+    "caller_name",
+    "phone",
+    "service_needed",
+    "urgency",
+    "callback_window",
+    "outcome",
+    "summary"
+  ],
+  "properties": {
+    "call_id": {
+      "type": "string",
+      "description": "Unique ID for the call, supplied by the phone or voice platform."
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the call started, ISO 8601 with timezone offset."
+    },
+    "after_hours": {
+      "type": ["boolean", "null"],
+      "description": "True if the call came in outside business hours."
+    },
+    "caller_name": {
+      "type": ["string", "null"],
+      "description": "Caller's full name as stated and confirmed."
+    },
+    "phone": {
+      "type": ["string", "null"],
+      "description": "Best callback number, confirmed by reading it back. E.164 format when possible.",
+      "pattern": "^\\+?[0-9]{7,15}$"
+    },
+    "email": {
+      "type": ["string", "null"],
+      "description": "Email address, only if the caller offered one."
+    },
+    "service_needed": {
+      "type": ["string", "null"],
+      "description": "What the caller needs, in their own words plus the closest matching service."
+    },
+    "service_category": {
+      "type": ["string", "null"],
+      "description": "Optional business-specific category, e.g. 'repair', 'installation', 'maintenance', 'new_patient', 'consultation'."
+    },
+    "location": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Where the service is needed.",
+      "properties": {
+        "address_or_town": { "type": ["string", "null"] },
+        "postal_code": { "type": ["string", "null"] },
+        "in_service_area": { "type": ["boolean", "null"] }
+      }
+    },
+    "urgency": {
+      "type": "string",
+      "enum": ["emergency", "urgent", "routine", "unknown"],
+      "description": "emergency = life safety or business emergency trigger; urgent = needs same/next day; routine = can be scheduled; unknown = not established."
+    },
+    "is_existing_customer": {
+      "type": ["boolean", "null"]
+    },
+    "callback_window": {
+      "type": ["string", "null"],
+      "description": "When the caller wants to be reached, e.g. 'today after 3 PM', 'tomorrow morning'."
+    },
+    "preferred_appointment": {
+      "type": ["string", "null"],
+      "description": "Requested appointment date/time, if booking was discussed."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "booked",
+        "callback_requested",
+        "message_taken",
+        "transferred",
+        "emergency_escalated",
+        "directed_to_911",
+        "out_of_service_area",
+        "not_a_lead",
+        "spam",
+        "caller_hung_up"
+      ],
+      "description": "How the call ended."
+    },
+    "transferred_to": {
+      "type": ["string", "null"],
+      "description": "Role or team the call was transferred to, if any."
+    },
+    "lead_source": {
+      "type": ["string", "null"],
+      "description": "How the caller heard about the business, if asked."
+    },
+    "sms_follow_up_ok": {
+      "type": ["boolean", "null"],
+      "description": "True only if the caller agreed to receive text messages."
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "angry_caller",
+          "asked_for_human",
+          "price_question",
+          "abusive",
+          "suspected_spam",
+          "incomplete_details",
+          "needs_human_review"
+        ]
+      },
+      "default": [],
+      "description": "Signals for the team reviewing leads."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Two or three plain sentences: who called, what they need, how urgent it is, and the agreed next step.",
+      "maxLength": 600
+    },
+    "custom_fields": {
+      "type": "object",
+      "description": "Optional business-specific fields added for this business, e.g. property_type or insurance_claim.",
+      "additionalProperties": true
+    }
+  }
+}
